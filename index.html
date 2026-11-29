@@ -3,59 +3,93 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
-  <title>Copy &amp; open</title>
+  <meta name="theme-color" content="#0b4738">
+  <meta name="color-scheme" content="light">
+  <title>Copy &amp; open · OG Advisory</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f6f3ee;
-      --card: #fffdf9;
-      --ink: #1c1916;
-      --muted: #6b645c;
-      --line: #e6e0d6;
-      --btn: #1c1916;
-      --btn-ink: #fffdf9;
-      --ok: #0f7b4a;
-      --shadow: 0 10px 30px rgba(28, 25, 22, 0.08);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #1a1714;
-        --card: #24201c;
-        --ink: #f4efe8;
-        --muted: #b3aaa0;
-        --line: #3a342e;
-        --btn: #f4efe8;
-        --btn-ink: #1a1714;
-        --ok: #5dcc95;
-        --shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
-      }
+      --green: #0b4738;
+      --green-2: #145544;
+      --green-dark: #072d24;
+      --green-soft: #eef6f2;
+      --gold: #b88a32;
+      --gold-soft: #f2e4b2;
+      --cream: #f4edde;
+      --ink: #16221e;
+      --muted: #61716a;
+      --line: #d9e4de;
+      --surface: #ffffff;
+      --shadow: 0 20px 60px rgba(7, 45, 36, .10);
+      --radius: 22px;
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
     body {
       min-height: 100vh;
       min-height: 100dvh;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(1200px 500px at 50% -80px, #fff 0%, var(--cream) 55%, #eadfc9 100%);
       color: var(--ink);
-      line-height: 1.45;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
     main {
-      width: min(40rem, calc(100% - 2rem));
+      width: min(28.5rem, calc(100% - 2rem));
       margin: 0 auto;
-      padding: 1.5rem 0 calc(2rem + env(safe-area-inset-bottom));
+      padding: 1.35rem 0 calc(1.75rem + env(safe-area-inset-bottom));
     }
-    h1 {
-      font-size: 1.15rem;
-      font-weight: 650;
-      margin: 0 0 1rem;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 0 0 1.15rem;
+      text-decoration: none;
+      color: inherit;
+    }
+    .brand img {
+      width: 3.15rem;
+      height: auto;
+      flex: none;
+    }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 0.12rem;
+      min-width: 0;
+    }
+    .brand strong {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--green-dark);
+      line-height: 1.15;
+    }
+    .brand small {
+      color: var(--muted);
+      font-size: 0.61rem;
+      font-weight: 750;
+      letter-spacing: 0.105em;
+      text-transform: uppercase;
     }
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 1rem;
+      border-radius: var(--radius);
       box-shadow: var(--shadow);
-      padding: 1.15rem;
+      padding: 1.25rem 1.2rem 1.3rem;
+    }
+    .eyebrow {
+      margin: 0 0 0.85rem;
+      color: var(--green);
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
     }
     .text-box {
       white-space: pre-wrap;
@@ -63,51 +97,77 @@
       word-break: break-word;
       max-height: min(50vh, 24rem);
       overflow: auto;
-      margin: 0 0 1rem;
-      padding: 0.85rem 0.95rem;
+      margin: 0 0 1.05rem;
+      padding: 0.95rem 1rem;
       border: 1px solid var(--line);
-      border-radius: 0.75rem;
-      background: var(--bg);
+      border-radius: 16px;
+      background: var(--green-soft);
+      color: var(--ink);
       font: inherit;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
+      line-height: 1.55;
     }
     button {
       display: block;
       width: 100%;
-      min-height: 3.25rem;
-      padding: 0.85rem 1rem;
-      border: 0;
-      border-radius: 0.85rem;
-      background: var(--btn);
-      color: var(--btn-ink);
+      min-height: 3.35rem;
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--green);
+      border-radius: 14px;
+      background: var(--green);
+      color: #fff;
       font: inherit;
-      font-size: 1.1rem;
-      font-weight: 650;
+      font-size: 1.05rem;
+      font-weight: 750;
       cursor: pointer;
+      transition: background .15s ease, transform .15s ease, border-color .15s ease;
     }
-    button:disabled { opacity: 0.7; cursor: default; }
-    button.copied { background: var(--ok); color: #fff; }
-    .msg { color: var(--muted); font-size: 1.05rem; margin: 0; }
-    .status {
-      min-height: 1.4rem;
-      margin: 0.75rem 0 0;
-      color: var(--muted);
+    button:hover { background: var(--green-dark); border-color: var(--green-dark); transform: translateY(-1px); }
+    button:disabled { opacity: 1; cursor: default; transform: none; }
+    button.copied {
+      background: var(--green-2);
+      border-color: var(--green-2);
       font-size: 0.95rem;
+      font-weight: 700;
+    }
+    .msg { color: var(--muted); font-size: 1.02rem; margin: 0; }
+    .status {
+      min-height: 1.25rem;
+      margin: 0.7rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
       text-align: center;
+    }
+    footer {
+      margin-top: 1.15rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 650;
+      letter-spacing: 0.04em;
     }
   </style>
 </head>
 <body>
   <main>
-    <h1>Copy &amp; open</h1>
+    <div class="brand">
+      <img src="logo.png" width="384" height="358" alt="OG Advisory">
+      <span class="brand-text">
+        <strong>OG Advisory</strong>
+        <small>CPA • Tax • Accounting • Advisory</small>
+      </span>
+    </div>
     <div id="empty" class="card" hidden>
+      <p class="eyebrow">Copy &amp; open</p>
       <p class="msg">Nothing to copy. This link is missing the comment or DM text. Open it from Airtable so the text is included.</p>
     </div>
     <div id="ready" class="card" hidden>
+      <p class="eyebrow">Ready to paste</p>
       <div id="text" class="text-box"></div>
       <button id="btn" type="button">Copy &amp; open post</button>
       <p id="status" class="status" aria-live="polite"></p>
     </div>
+    <footer>OG Advisory</footer>
   </main>
   <script>
     (function () {
@@ -180,7 +240,7 @@
         btn.disabled = true;
         status.textContent = "";
         copyText(text).then(function () {
-          btn.textContent = "Copied";
+          btn.textContent = "Copied ✓";
           btn.classList.add("copied");
           if (target) {
             window.setTimeout(function () { window.location.assign(target); }, 650);
