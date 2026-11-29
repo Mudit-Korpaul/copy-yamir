@@ -91,18 +91,102 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
-    .text-box {
-      display: block;
-      width: 100%;
-      min-height: 12rem;
-      resize: vertical;
+    .fb-wrap { margin: 0 0 1.15rem; }
+    .fb-wrap .eyebrow { margin-bottom: 0.65rem; }
+    .fb-card {
+      background: #fff;
+      border: 1px solid #e4e6eb;
+      border-radius: 12px;
+      padding: 0.85rem 0.9rem 0.95rem;
+      font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+      color: #1c1e21;
+    }
+    .fb-head {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin: 0 0 0.7rem;
+    }
+    .fb-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #1877F2;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.02em;
+      flex: none;
+    }
+    .fb-meta { min-width: 0; }
+    .fb-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      line-height: 1.2;
+      color: #050505;
+      overflow-wrap: anywhere;
+    }
+    .fb-time {
+      display: flex;
+      align-items: center;
+      gap: 0.28rem;
+      margin-top: 0.14rem;
+      color: #65676b;
+      font-size: 0.75rem;
+    }
+    .fb-time[hidden] { display: none; }
+    .fb-globe { width: 12px; height: 12px; flex: none; }
+    .fb-text {
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1.38;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
       word-break: break-word;
-      max-height: min(50vh, 24rem);
+    }
+    .fb-text.is-clamped {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 6;
+      overflow: hidden;
+    }
+    button.fb-more {
+      display: inline;
+      width: auto;
+      min-height: 0;
+      margin-top: 0.15rem;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      color: #65676b;
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transform: none;
+    }
+    button.fb-more:hover {
+      background: none;
+      border: 0;
+      color: #1c1e21;
+      transform: none;
+    }
+    button.fb-more[hidden] { display: none; }
+    .text-box {
+      display: block;
+      width: 100%;
+      min-height: 8.5rem;
+      resize: none;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      max-height: min(60vh, 32rem);
       overflow: auto;
       margin: 0 0 1.05rem;
-      padding: 0.95rem 1rem;
+      padding: 0.95rem 1rem 1.5rem;
       border: 1px solid var(--line);
       border-radius: 16px;
       background: var(--green-soft);
@@ -168,9 +252,30 @@
       <p class="msg">Nothing to copy. This link is missing the comment or DM text. Open it from Airtable so the text is included.</p>
     </div>
     <div id="ready" class="card" hidden>
+      <div id="fbpost" class="fb-wrap" hidden>
+        <p class="eyebrow">Original post</p>
+        <article class="fb-card">
+          <header class="fb-head">
+            <div class="fb-avatar" id="fb-avatar" aria-hidden="true"></div>
+            <div class="fb-meta">
+              <div class="fb-name" id="fb-name"></div>
+              <div class="fb-time" id="fb-time-row" hidden>
+                <span id="fb-time"></span>
+                <svg class="fb-globe" viewBox="0 0 16 16" aria-hidden="true">
+                  <circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.4"/>
+                  <ellipse cx="8" cy="8" rx="2.6" ry="6.25" fill="none" stroke="currentColor" stroke-width="1.2"/>
+                  <path d="M2 8h12M3.2 5h9.6M3.2 11h9.6" fill="none" stroke="currentColor" stroke-width="1.2"/>
+                </svg>
+              </div>
+            </div>
+          </header>
+          <p id="fb-text" class="fb-text"></p>
+          <button type="button" id="fb-more" class="fb-more" hidden>See more</button>
+        </article>
+      </div>
       <p class="eyebrow">Ready to paste</p>
       <textarea id="text" class="text-box" aria-label="Text to copy (editable)"></textarea>
-      <p class="hint">Tap the text to edit it before copying.</p>
+      <p class="hint">Edit the text above if needed, then tap copy 👇</p>
       <button id="btn" type="button">Copy &amp; open post</button>
       <p id="status" class="status" aria-live="polite"></p>
     </div>
@@ -182,6 +287,9 @@
       var text = params.get("text");
       var rawUrl = params.get("url") || "";
       var label = params.get("label") || "Copy & open post";
+      var author = params.get("author");
+      var posted = params.get("posted");
+      var post = params.get("post");
       var empty = document.getElementById("empty");
       var ready = document.getElementById("ready");
       var box = document.getElementById("text");
@@ -228,17 +336,102 @@
         if (!ok) throw new Error("copy failed");
       }
 
+      function initials(name) {
+        var parts = (name || "").trim().split(/\s+/).filter(Boolean);
+        if (!parts.length) return "?";
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+      }
+
+      function formatPosted(raw) {
+        var value = (raw || "").trim();
+        if (!value) return "";
+        var d = new Date(value);
+        if (isNaN(d.getTime())) return value;
+        var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+        var h = d.getHours();
+        var m = d.getMinutes();
+        var h12 = h % 12;
+        if (h12 === 0) h12 = 12;
+        var mm = (m < 10 ? "0" : "") + m;
+        return months[d.getMonth()] + " " + d.getDate() + " at " + h12 + ":" + mm + " " + (h >= 12 ? "PM" : "AM");
+      }
+
+      function renderPost() {
+        if (post == null || post === "") return;
+        var wrap = document.getElementById("fbpost");
+        var nameEl = document.getElementById("fb-name");
+        var avatarEl = document.getElementById("fb-avatar");
+        var timeRow = document.getElementById("fb-time-row");
+        var timeEl = document.getElementById("fb-time");
+        var textEl = document.getElementById("fb-text");
+        var moreBtn = document.getElementById("fb-more");
+        var displayName = (author || "").trim() || "Facebook user";
+        nameEl.textContent = displayName;
+        avatarEl.textContent = initials(displayName);
+        var when = formatPosted(posted);
+        if (when) {
+          timeEl.textContent = when;
+          timeRow.hidden = false;
+        }
+        textEl.textContent = post;
+        wrap.hidden = false;
+
+        function applyClamp() {
+          if (moreBtn.textContent === "See less") return;
+          textEl.classList.remove("is-clamped");
+          var cs = window.getComputedStyle(textEl);
+          var fs = parseFloat(cs.fontSize) || 16;
+          var lh = parseFloat(cs.lineHeight);
+          if (!isFinite(lh) || lh < fs) lh = fs * 1.38;
+          if (textEl.scrollHeight > lh * 6 + 4) {
+            textEl.classList.add("is-clamped");
+            moreBtn.hidden = false;
+          } else {
+            moreBtn.hidden = true;
+          }
+        }
+
+        var expanded = false;
+        moreBtn.addEventListener("click", function () {
+          expanded = !expanded;
+          if (expanded) {
+            textEl.classList.remove("is-clamped");
+            moreBtn.textContent = "See less";
+          } else {
+            textEl.classList.add("is-clamped");
+            moreBtn.textContent = "See more";
+          }
+        });
+        requestAnimationFrame(function () { requestAnimationFrame(applyClamp); });
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(applyClamp);
+      }
+
       if (text == null || text === "") {
         empty.hidden = false;
         return;
       }
 
       box.value = text;
-      function fit() { box.style.height = "auto"; box.style.height = Math.min(box.scrollHeight + 2, window.innerHeight * 0.6) + "px"; }
+      function fit() {
+        var cs = window.getComputedStyle(box);
+        var extra = parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+        box.style.overflow = "hidden";
+        box.style.height = "0px";
+        var next = box.scrollHeight + extra;
+        var cap = Math.min(window.innerHeight * 0.6, 32 * 16);
+        box.style.height = Math.min(next, cap) + "px";
+        box.style.overflow = "auto";
+      }
       box.addEventListener("input", fit);
+      window.addEventListener("resize", fit);
       btn.textContent = label;
       ready.hidden = false;
+      renderPost();
       fit();
+      requestAnimationFrame(function () { requestAnimationFrame(fit); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+      window.addEventListener("load", fit);
 
       var target = safeRedirect(rawUrl);
       var originalLabel = label;
