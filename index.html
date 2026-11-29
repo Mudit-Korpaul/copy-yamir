@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Copy &amp; open</title>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --card: #fffdf9;
+      --ink: #1c1916;
+      --muted: #6b645c;
+      --line: #e6e0d6;
+      --btn: #1c1916;
+      --btn-ink: #fffdf9;
+      --ok: #0f7b4a;
+      --shadow: 0 10px 30px rgba(28, 25, 22, 0.08);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1a1714;
+        --card: #24201c;
+        --ink: #f4efe8;
+        --muted: #b3aaa0;
+        --line: #3a342e;
+        --btn: #f4efe8;
+        --btn-ink: #1a1714;
+        --ok: #5dcc95;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    main {
+      width: min(40rem, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 1.5rem 0 calc(2rem + env(safe-area-inset-bottom));
+    }
+    h1 {
+      font-size: 1.15rem;
+      font-weight: 650;
+      margin: 0 0 1rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      box-shadow: var(--shadow);
+      padding: 1.15rem;
+    }
+    .text-box {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      max-height: min(50vh, 24rem);
+      overflow: auto;
+      margin: 0 0 1rem;
+      padding: 0.85rem 0.95rem;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      background: var(--bg);
+      font: inherit;
+      font-size: 1.05rem;
+    }
+    button {
+      display: block;
+      width: 100%;
+      min-height: 3.25rem;
+      padding: 0.85rem 1rem;
+      border: 0;
+      border-radius: 0.85rem;
+      background: var(--btn);
+      color: var(--btn-ink);
+      font: inherit;
+      font-size: 1.1rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.7; cursor: default; }
+    button.copied { background: var(--ok); color: #fff; }
+    .msg { color: var(--muted); font-size: 1.05rem; margin: 0; }
+    .status {
+      min-height: 1.4rem;
+      margin: 0.75rem 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Copy &amp; open</h1>
+    <div id="empty" class="card" hidden>
+      <p class="msg">Nothing to copy. This link is missing the comment or DM text. Open it from Airtable so the text is included.</p>
+    </div>
+    <div id="ready" class="card" hidden>
+      <div id="text" class="text-box"></div>
+      <button id="btn" type="button">Copy &amp; open post</button>
+      <p id="status" class="status" aria-live="polite"></p>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var text = params.get("text");
+      var rawUrl = params.get("url") || "";
+      var label = params.get("label") || "Copy & open post";
+      var empty = document.getElementById("empty");
+      var ready = document.getElementById("ready");
+      var box = document.getElementById("text");
+      var btn = document.getElementById("btn");
+      var status = document.getElementById("status");
+
+      function safeRedirect(value) {
+        var url = (value || "").trim();
+        if (url.indexOf("http://") !== 0 && url.indexOf("https://") !== 0) return null;
+        try {
+          return new URL(url).href;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function copyText(value) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(value).catch(function () {
+            return fallbackCopy(value);
+          });
+        }
+        return Promise.resolve(fallbackCopy(value));
+      }
+
+      function fallbackCopy(value) {
+        var ta = document.createElement("textarea");
+        ta.value = value;
+        ta.setAttribute("readonly", "");
+        ta.setAttribute("aria-hidden", "true");
+        ta.style.position = "fixed";
+        ta.style.top = "0";
+        ta.style.left = "0";
+        ta.style.width = "1px";
+        ta.style.height = "1px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        if (!ok) throw new Error("copy failed");
+      }
+
+      if (text == null || text === "") {
+        empty.hidden = false;
+        return;
+      }
+
+      box.textContent = text;
+      btn.textContent = label;
+      ready.hidden = false;
+
+      var target = safeRedirect(rawUrl);
+      var originalLabel = label;
+      var busy = false;
+
+      btn.addEventListener("click", function () {
+        if (busy) return;
+        busy = true;
+        btn.disabled = true;
+        status.textContent = "";
+        copyText(text).then(function () {
+          btn.textContent = "Copied";
+          btn.classList.add("copied");
+          if (target) {
+            window.setTimeout(function () { window.location.assign(target); }, 650);
+          } else {
+            status.textContent = "Copied. There was no valid link to open.";
+            window.setTimeout(function () {
+              btn.textContent = originalLabel;
+              btn.classList.remove("copied");
+              btn.disabled = false;
+              busy = false;
+            }, 1600);
+          }
+        }).catch(function () {
+          status.textContent = "Couldn't copy automatically. Select the text above and copy it.";
+          btn.disabled = false;
+          busy = false;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
