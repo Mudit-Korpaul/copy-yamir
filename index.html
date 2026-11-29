@@ -92,6 +92,10 @@
       text-transform: uppercase;
     }
     .text-box {
+      display: block;
+      width: 100%;
+      min-height: 12rem;
+      resize: vertical;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
       word-break: break-word;
@@ -107,6 +111,8 @@
       font-size: 1.02rem;
       line-height: 1.55;
     }
+    .text-box:focus { outline: 2px solid var(--gold); outline-offset: 1px; background: #fff; }
+    .hint { margin: -0.6rem 0 0.9rem; color: var(--muted); font-size: 0.82rem; }
     button {
       display: block;
       width: 100%;
@@ -163,11 +169,12 @@
     </div>
     <div id="ready" class="card" hidden>
       <p class="eyebrow">Ready to paste</p>
-      <div id="text" class="text-box"></div>
+      <textarea id="text" class="text-box" aria-label="Text to copy (editable)"></textarea>
+      <p class="hint">Tap the text to edit it before copying.</p>
       <button id="btn" type="button">Copy &amp; open post</button>
       <p id="status" class="status" aria-live="polite"></p>
     </div>
-    <footer>OG Advisory</footer>
+    <footer>Built with 💖 by Mudit Korpaul for OG Advisory</footer>
   </main>
   <script>
     (function () {
@@ -226,9 +233,12 @@
         return;
       }
 
-      box.textContent = text;
+      box.value = text;
+      function fit() { box.style.height = "auto"; box.style.height = Math.min(box.scrollHeight + 2, window.innerHeight * 0.6) + "px"; }
+      box.addEventListener("input", fit);
       btn.textContent = label;
       ready.hidden = false;
+      fit();
 
       var target = safeRedirect(rawUrl);
       var originalLabel = label;
@@ -239,7 +249,7 @@
         busy = true;
         btn.disabled = true;
         status.textContent = "";
-        copyText(text).then(function () {
+        copyText(box.value).then(function () {
           btn.textContent = "Copied ✓";
           btn.classList.add("copied");
           if (target) {
